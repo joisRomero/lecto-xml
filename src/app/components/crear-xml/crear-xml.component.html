@@ -1,0 +1,214 @@
+<div class="container mt-4">
+  <h2 class="mb-4">Crear nuevo XML</h2>
+  <form (ngSubmit)="generarXML()" #form="ngForm" novalidate>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label for="fileName" class="form-label">Nombre de Archivo:</label>
+        <input 
+          id="fileName" 
+          type="text" 
+          class="form-control form-control-sm" 
+          [(ngModel)]="comprobante.fileName" 
+          name="fileName" 
+          required
+          #fileName="ngModel"
+        >
+        <div class="invalid-feedback">
+          Campo obligatorio
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label for="tipoComprobante" class="form-label">Tipo de Comprobante:</label>
+        <select 
+          id="tipoComprobante"
+          class="form-select form-select-sm"
+          [(ngModel)]="comprobante.tipoComprobante"
+          name="tipoComprobante"
+          required
+          #tipoComprobante="ngModel"
+        >
+          <option value="" disabled selected>-Seleccione-</option>
+          @for (item of tiposDocumentos; track $index) {
+            <option [value]="item.value">{{item.label}}</option>
+          }
+        </select>
+        <div class="invalid-feedback">
+          Campo obligatorio
+        </div>
+      </div>
+
+      <div class="col-md-4 d-flex align-items-end">
+        <div class="w-100">
+          <label for="numeroComprobante" class="form-label">Número de Comprobante:</label>
+          <input 
+            id="numeroComprobante" 
+            type="text" 
+            class="form-control form-control-sm" 
+            [(ngModel)]="comprobante.numeroComprobante" 
+            name="numeroComprobante" 
+            required
+            #numeroComprobante="ngModel"
+          >
+          <div class="invalid-feedback">
+            Campo obligatorio
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary ms-2 " (click)="generarNumeroComprobante()">Generar</button>
+      </div>
+
+      <div class="col-md-4">
+        <label for="ruc" class="form-label">RUC:</label>
+        <input 
+          id="ruc" 
+          type="text" 
+          class="form-control form-control-sm" 
+          [(ngModel)]="comprobante.ruc" 
+          name="ruc" 
+          required
+          #ruc="ngModel"
+        >
+        <div class="invalid-feedback">
+          Campo obligatorio
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label for="razonSocial" class="form-label">Razón Social:</label>
+        <input 
+          id="razonSocial" 
+          type="text" 
+          class="form-control form-control-sm" 
+          [(ngModel)]="comprobante.razonSocial" 
+          name="razonSocial" 
+          required
+          #razonSocial="ngModel"
+        >
+        <div class="invalid-feedback">
+          Campo obligatorio
+        </div>
+      </div>
+
+     
+
+      
+
+      <div class="col-md-4">
+        <label for="fechaEmision" class="form-label">Fecha de Emisión:</label>
+        <input 
+          id="fechaEmision" 
+          type="date" 
+          class="form-control form-control-sm" 
+          [(ngModel)]="comprobante.fechaEmision" 
+          name="fechaEmision" 
+          required
+          #fechaEmision="ngModel"
+        >
+        <div class="invalid-feedback">
+          Campo obligatorio
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label for="subtotal" class="form-label">Términos de pago:</label>
+        <input 
+          id="terminosPago" 
+          type="number" 
+          class="form-control form-control-sm" 
+          [(ngModel)]="comprobante.terminosPago" 
+          name="terminosPago" 
+          required
+          #subtotal="ngModel"
+          (input)="calcularFechaVencimiento()"
+        >
+        <div class="invalid-feedback">
+          Campo obligatorio
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label for="fechaVencimiento" class="form-label">Fecha de Vencimiento:</label>
+        <input 
+          id="fechaVencimiento" 
+          type="date" 
+          class="form-control form-control-sm" 
+          [(ngModel)]="comprobante.fechaVencimiento" 
+          name="fechaVencimiento"
+        >
+      </div>
+
+      <div class="col-md-4">
+        <label for="tipoComprobante" class="form-label">Moneda:</label>
+        <select 
+          id="moneda"
+          class="form-select form-select-sm"
+          [(ngModel)]="comprobante.moneda"
+          name="moneda"
+          required
+          #tipoComprobante="ngModel"
+        >
+          <option value="" disabled selected>-Seleccione-</option>
+          @for (item of monedas; track $index) {
+            <option [value]="item.value">{{item.label}}</option>
+          }
+        </select>
+        <div class="invalid-feedback">
+          Campo obligatorio
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label for="subtotal" class="form-label">Subtotal:</label>
+        <input 
+          id="subtotal" 
+          type="number" 
+          class="form-control form-control-sm" 
+          [(ngModel)]="comprobante.subtotal" 
+          name="subtotal" 
+          required
+          #subtotal="ngModel"
+          (input)="calcularTotales()"
+        >
+        <div class="invalid-feedback">
+          Campo obligatorio
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label for="igv" class="form-label">IGV:</label>
+        <input 
+          id="igv" 
+          type="number" 
+          class="form-control form-control-sm" 
+          [(ngModel)]="comprobante.igv" 
+          name="igv" 
+          required
+          #igv="ngModel"
+        >
+        <div class="invalid-feedback">
+          Campo obligatorio
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label for="total" class="form-label">Total:</label>
+        <input 
+          id="total" 
+          type="number" 
+          class="form-control form-control-sm" 
+          [(ngModel)]="comprobante.total" 
+          name="total" 
+          required
+          #total="ngModel"
+        >
+        <div class="invalid-feedback">
+          Campo obligatorio
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <button type="submit" class="btn btn-primary">Generar XML</button>
+    </div>
+  </form>
+</div>

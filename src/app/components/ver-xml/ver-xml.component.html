@@ -1,0 +1,62 @@
+<div class="container mt-4">
+  <h2 class="mb-4">Visualizar Datos XML</h2>
+
+  <div class="mb-3">
+    <label for="archivo" class="form-label">Selecciona archivo XML:</label>
+    <input 
+      type="file" 
+      id="archivo" 
+      (change)="onFileSelected($event)" 
+      accept=".xml" 
+      multiple 
+      class="form-control"
+    />
+  </div>
+
+  <p *ngIf="comprobantes2.length === 0" class="text-muted fst-italic">
+    No se ha cargado ningún archivo aún.
+  </p>
+</div>
+<div class="container-fluid">
+  <!-- <hr /> -->
+
+  
+  <div *ngIf="comprobantes2.length > 0" class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Archivo</th>
+          <th>RUC</th>
+          <th>Razón Social</th>
+          <th>Tipo Comprobante</th>
+          <th>Número</th>
+          <th>Emisión</th>
+          <th>Vencimiento</th>
+          <th>Moneda</th>
+          <th class="text-end">Subtotal</th>
+          <th class="text-end">IGV</th>
+          <th class="text-end">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of comprobantes2">
+          <td>{{ c.fileName }}</td>
+          <td>{{ c.ruc }}</td>
+          <td>{{ c.razonSocial }}</td>
+          <td>{{ c.tipoComprobante }}</td>
+          <td>{{ c.numeroComprobante }}</td>
+          <td>{{ c.fechaEmision }}</td>
+          <td>{{ c.fechaVencimiento }}</td>
+          <td>{{ c.moneda }}</td>
+          <td class="text-end">{{ c.subtotal | number:'1.2-2' }}</td>
+          <td class="text-end">{{ c.igv | number:'1.2-2' }}</td>
+          <td class="text-end">{{ c.total | number:'1.2-2' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  
+  
+  
+  
+</div>
