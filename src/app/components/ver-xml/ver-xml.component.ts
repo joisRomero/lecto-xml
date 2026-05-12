@@ -64,24 +64,26 @@ export class VerXMLComponent {
             { nodeNS: xmlNS.cbcNS, nodeName: 'CustomerAssignedAccountID' },
           ]);
         }
-        if (ruc.startsWith('10')) {
+        if (
+          ruc.startsWith('10') &&
+          (xmlString.includes('RET 4TA') || xmlString.includes('4TA'))
+        ) {
           fileReceiptType = '02';
         } else if (ruc.startsWith('20')) {
           fileReceiptType = '01';
-        } 
+        }
       }
 
       switch (fileReceiptType) {
         case '02':
           total = this.getXmlNodeText(xmlDoc, [
-            { nodeNS: xmlNS.cacNS, nodeName: 'InvoiceLine' },
-            { nodeNS: xmlNS.cacNS, nodeName: 'Price' },
-            { nodeNS: xmlNS.cbcNS, nodeName: 'PriceAmount' },
+            { nodeNS: xmlNS.cacNS, nodeName: 'LegalMonetaryTotal' },
+            { nodeNS: xmlNS.cbcNS, nodeName: 'PayableAmount' },
           ]);
           companyName = this.getXmlNodeText(xmlDoc, [
             { nodeNS: xmlNS.cacNS, nodeName: 'AccountingSupplierParty' },
             { nodeNS: xmlNS.cacNS, nodeName: 'Party' },
-            { nodeNS: xmlNS.cacNS, nodeName: 'PartyName' }
+            { nodeNS: xmlNS.cacNS, nodeName: 'PartyName' },
           ]);
           break;
         case '08':
@@ -117,9 +119,21 @@ export class VerXMLComponent {
       const issueDate = this.getXmlNodeText(xmlDoc, [
         { nodeNS: xmlNS.cbcNS, nodeName: 'IssueDate' },
       ]);
-      const currency = this.getXmlNodeText(xmlDoc, [
+
+      let currency = this.getXmlNodeText(xmlDoc, [
         { nodeNS: xmlNS.cbcNS, nodeName: 'DocumentCurrencyCode' },
       ]);
+
+      if (fileReceiptType == '02') {
+        currency = this.getXmlNodeAttr(
+          xmlDoc,
+          [
+            { nodeNS: xmlNS.cacNS, nodeName: 'TaxTotal' },
+            { nodeNS: xmlNS.cbcNS, nodeName: 'TaxAmount' },
+          ],
+          'currencyID',
+        );
+      }
 
       let dueDate = this.getXmlNodeText(xmlDoc, [
         { nodeNS: xmlNS.cbcNS, nodeName: 'DueDate' },
@@ -148,6 +162,13 @@ export class VerXMLComponent {
         subtotal = this.getXmlNodeText(xmlDoc, [
           { nodeNS: xmlNS.cacNS, nodeName: 'RequestedMonetaryTotal' },
           { nodeNS: xmlNS.cbcNS, nodeName: 'PayableAmount' },
+        ]);
+      }
+      if (fileReceiptType == '02') {
+        subtotal = this.getXmlNodeText(xmlDoc, [
+          { nodeNS: xmlNS.cacNS, nodeName: 'TaxTotal' },
+          { nodeNS: xmlNS.cacNS, nodeName: 'TaxSubtotal' },
+          { nodeNS: xmlNS.cbcNS, nodeName: 'TaxableAmount' },
         ]);
       } else {
         subtotal = this.getXmlNodeText(xmlDoc, [
@@ -210,6 +231,29 @@ export class VerXMLComponent {
     }
 
     return childNode?.textContent?.trim() ?? '';
+  }
+
+  getXmlNodeAttr(
+    xmlDoc: Document,
+    nodes: { nodeNS: string; nodeName: string }[],
+    attribute: string,
+  ): string {
+    let childNode: Element | null = xmlDoc.documentElement;
+
+    for (const itemNode of nodes) {
+      const children: Element[] = Array.from(childNode.children);
+
+      const found = children.find(
+        (el) =>
+          el.localName === itemNode.nodeName &&
+          el.namespaceURI === itemNode.nodeNS,
+      );
+
+      if (!found) return '';
+      childNode = found;
+    }
+
+    return childNode?.attributes.getNamedItem(attribute)?.value?.trim() ?? '';
   }
 
   parseXMLLEgacy(xmlString: string, fileName: string) {
@@ -329,5 +373,5 @@ export class VerXMLComponent {
     } catch (e) {
       console.error('Error al parsear XML con DOMParser:', e);
     }
-  }  
+  }
 }
